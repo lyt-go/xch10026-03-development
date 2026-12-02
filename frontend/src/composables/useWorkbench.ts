@@ -25,7 +25,7 @@ export function useWorkbench(moduleKey: Ref<string>) {
   const showCrossFeatures = computed(() =>
     ['borehole_record', 'stratum_layer', 'soil_sample', 'lab_test',
      'in_situ_test', 'bearing_capacity', 'survey_report', 'project_register',
-     'profile_section', 'parameter_stat', 'quality_check', 'data_archive']
+     'profile_section', 'parameter_stat', 'quality_check', 'rectification_order', 'data_archive']
      .includes(meta.key),
   )
 
@@ -106,6 +106,9 @@ export function useWorkbench(moduleKey: Ref<string>) {
       '待开孔': 'badge-pending', '钻进中': 'badge-progress', '已终孔': 'badge-active', '已封孔': 'badge-done',
       '已报告': 'badge-done', '已通过': 'badge-done', '已发布': 'badge-done',
       '已归档': 'badge-done', '已备份': 'badge-done',
+      '待分派': 'badge-pending', '待领办': 'badge-pending',
+      '处理中': 'badge-progress', '待核验': 'badge-active', '已办结': 'badge-done',
+      '已签验': 'badge-done', '仅上传': 'badge-pending',
     }
     return map[status] || ''
   }

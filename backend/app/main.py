@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.routers import ROUTERS
 from app.store import store
+from app.scenario import bootstrap_r16
 
 app = FastAPI(title="岩土工程勘察数据管理系统", version="1.0.0")
 
@@ -21,6 +22,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# 幂等引导 R16 第三章裂纹重复审查整改场景（固定 id upsert）。
+bootstrap_r16(store)
 
 @app.get("/api/health")
 def health() -> dict[str, object]:

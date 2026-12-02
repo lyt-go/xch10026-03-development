@@ -20,6 +20,9 @@ from app.services.survey_report import SurveyReportService
 from app.services.quality_check import QualityCheckService
 from app.services.equipment_calib import EquipmentCalibService
 from app.services.data_archive import DataArchiveService
+from app.services.rectification_order import RectificationOrderService
+
+_rectification_service = RectificationOrderService()
 
 SERVICES: dict[str, BaseModuleService] = {
     "project_register": ProjectRegisterService(),
@@ -40,6 +43,11 @@ SERVICES: dict[str, BaseModuleService] = {
     "quality_check": QualityCheckService(),
     "equipment_calib": EquipmentCalibService(),
     "data_archive": DataArchiveService(),
+    "rectification_order": _rectification_service,
+    # 兼容可能使用的其它模块 key 叫法：底层仍是同一张整改工作单台账。
+    "rectification": _rectification_service,
+    "remediation_order": _rectification_service,
+    "rectify_order": _rectification_service,
 }
 
 

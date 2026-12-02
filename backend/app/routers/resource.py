@@ -18,6 +18,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 
 from app.schemas import ActionPayload, ActionResult, EntryPayload, PageResult
+from app.errors import ActionRejected
 from app.services import service_for
 from app.services.borehole_record import BoreholeRecordService
 from app.services.survey_report import SurveyReportService
@@ -109,7 +110,11 @@ def create_entry(module: str, payload: EntryPayload) -> ActionResult:
 @router.post("/{module}/{entry_id}/actions", response_model=ActionResult)
 def run_action(module: str, entry_id: int, payload: ActionPayload) -> ActionResult:
     service = require_service(module)
-    entry, message = service.run_action(entry_id, payload.action.strip())
+    try:
+        entry, message = service.run_action(entry_id, payload.action.strip(), payload)
+    except ActionRejected as exc:
+        # 业务拦截（如照片未签验不能归档）：统一 ok=False，但带回核验台账供前端/测试查看。
+        return ActionResult(ok=False, message=exc.message, entry=exc.entry)
     return ActionResult(ok=entry is not None, message=message, entry=entry)
 
 

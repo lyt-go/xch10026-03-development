@@ -141,8 +141,17 @@
 
     <!-- 记录详情/联动弹窗 -->
     <div v-if="selectedRow" class="modal-backdrop" data-testid="detail-modal">
-      <div class="modal wide-modal">
+      <div class="modal" :class="meta.key === 'rectification_order' ? 'rect-modal' : 'wide-modal'">
         <h3>{{ meta.entity }}详情 — {{ selectedRow[meta.fields[0]] }}</h3>
+
+        <!-- 整改工作单专属办理面板：材料清单、两条意见追溯、照片签验、归档核验 -->
+        <RectificationPanel
+          v-if="meta.key === 'rectification_order'"
+          :order-id="Number(selectedRow.id)"
+          @changed="reload"
+        />
+
+        <template v-else>
         <div class="detail-grid">
           <div v-for="field in meta.fields" :key="field" class="detail-field">
             <label>{{ field }}</label>
@@ -158,6 +167,7 @@
             </span>
           </div>
         </div>
+        </template>
         <button class="btn" type="button" @click="selectedRow = null; rowCrossChain = null">关闭</button>
       </div>
     </div>
@@ -188,6 +198,7 @@
 <script setup lang="ts">
 import { toRef } from 'vue'
 import { useWorkbench } from '@/composables/useWorkbench'
+import RectificationPanel from './RectificationPanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const moduleKeyRef = toRef(props, 'moduleKey')
@@ -199,7 +210,7 @@ const {
   stats, statusSummary, boreholeProgress, stratumVisualData,
   testLinkageData, statusBadge,
   resetFilters, exportRows, openCreate, submitCreate,
-  runAction, loadCrossSummary, rowClick,
+  runAction, loadCrossSummary, rowClick, reload,
 } = useWorkbench(moduleKeyRef)
 </script>
 
@@ -242,6 +253,7 @@ const {
 .child-tag { padding: 2px 8px; background: #dbeafe; border-radius: 10px; font-size: 11px; color: #1e40af; }
 
 .wide-modal { max-width: 640px; }
+.rect-modal { width: min(1080px, 100%); }
 .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
 .detail-field { display: flex; flex-direction: column; }
 .detail-field label { font-size: 11px; color: #9ca3af; }

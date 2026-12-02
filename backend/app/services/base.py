@@ -102,6 +102,12 @@ CROSS_REF_MAP: dict[str, dict[str, Any]] = {
         "parent_field": "报告编号",
         "child_key": "审查对象",
     },
+    "rectification_order": {
+        "parent": "survey_report",
+        "parent_label": "报告编号",
+        "parent_field": "报告编号",
+        "child_key": "工作单号",
+    },
     "data_archive": {
         "parent": "survey_report",
         "parent_label": "归档对象",
@@ -204,11 +210,23 @@ class BaseModuleService:
         rows.append(entry)
         return entry, []
 
-    def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
-        with store.edit(self.MODULE):
-            return self._run_action(entry_id, action)
+    def run_action(
+        self,
+        entry_id: int,
+        action: str,
+        payload: Any | None = None,
+    ) -> tuple[dict[str, Any] | None, str]:
+        # 用跨模块事务包裹：动作中的级联写（store.edit 其它模块）会加入同一事务，
+        # 避免第二个连接抢写锁导致自锁。
+        with store.transaction(self.MODULE):
+            return self._run_action(entry_id, action, payload)
 
-    def _run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def _run_action(
+        self,
+        entry_id: int,
+        action: str,
+        payload: Any | None = None,
+    ) -> tuple[dict[str, Any] | None, str]:
         entry = store.find(self.MODULE, entry_id)
         if entry is None:
             return None, f"{self.ENTITY} {entry_id} 不存在或已归档"
